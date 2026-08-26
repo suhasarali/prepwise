@@ -333,3 +333,350 @@
     transform: translateY(0);
   }
 }
+
+/* ========================================
+   Code Editor Styles
+   ======================================== */
+
+@layer components {
+  .code-editor-wrapper {
+    @apply w-full rounded-2xl overflow-hidden border border-[#4B4D4F] animate-fadeIn;
+    background: linear-gradient(to bottom, #1A1C20, #08090D);
+  }
+
+  .code-editor-toggle {
+    @apply w-full flex items-center justify-center gap-2 py-3 px-6 rounded-full text-sm font-semibold cursor-pointer transition-all duration-300;
+    background: linear-gradient(to bottom, #1A1C20, #08090D);
+    border: 1px solid #4B4D4F;
+    color: var(--color-primary-200);
+  }
+
+  .code-editor-toggle:hover {
+    border-color: var(--color-primary-200);
+    box-shadow: 0 0 20px rgba(202, 197, 254, 0.1);
+  }
+
+  .code-editor-header {
+    @apply flex items-center justify-between px-4 py-3 border-b border-[#4B4D4F33];
+    background: rgba(36, 38, 51, 0.6);
+  }
+
+  .code-editor-header-left {
+    @apply flex items-center gap-2;
+  }
+
+  .code-editor-title {
+    @apply text-sm font-semibold text-primary-200;
+  }
+
+  .code-editor-header-right {
+    @apply flex items-center gap-3;
+  }
+
+  .code-editor-lang-selector {
+    @apply flex items-center gap-1 p-1 rounded-lg;
+    background: rgba(8, 9, 13, 0.6);
+  }
+
+  .code-editor-lang-btn {
+    @apply px-2.5 py-1 text-xs font-bold rounded-md transition-all duration-200 cursor-pointer;
+    color: var(--color-light-400);
+    background: transparent;
+    border: none;
+  }
+
+  .code-editor-lang-btn:hover {
+    color: var(--color-light-100);
+  }
+
+  .code-editor-lang-btn.active {
+    color: var(--color-dark-100);
+    background: var(--color-primary-200);
+    box-shadow: 0 0 10px rgba(202, 197, 254, 0.3);
+  }
+
+  .code-editor-run-btn {
+    @apply flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-full cursor-pointer transition-all duration-200;
+    background: var(--color-success-100);
+    color: #020408;
+    border: none;
+  }
+
+  .code-editor-run-btn:hover {
+    background: var(--color-success-200);
+    box-shadow: 0 0 15px rgba(73, 222, 80, 0.3);
+  }
+
+  .code-editor-run-btn:disabled {
+    @apply opacity-60 cursor-not-allowed;
+  }
+
+  .code-editor-reset-btn,
+  .code-editor-collapse-btn {
+    @apply p-1.5 rounded-lg cursor-pointer transition-all duration-200;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--color-light-400);
+  }
+
+  .code-editor-reset-btn:hover,
+  .code-editor-collapse-btn:hover {
+    border-color: #4B4D4F;
+    color: var(--color-light-100);
+  }
+
+  .code-editor-spinner {
+    @apply inline-block w-3 h-3 border-2 border-dark-100 rounded-full animate-spin;
+    border-top-color: transparent;
+  }
+
+  .code-editor-body {
+    @apply overflow-hidden;
+  }
+
+  .code-editor-body .monaco-editor,
+  .code-editor-body .monaco-editor .overflow-guard {
+    border-radius: 0 !important;
+  }
+
+  .code-editor-output {
+    @apply border-t border-[#4B4D4F33];
+    background: rgba(8, 9, 13, 0.8);
+  }
+
+  .code-editor-output-header {
+    @apply flex items-center justify-between px-4 py-2 text-xs font-semibold border-b border-[#4B4D4F33];
+    color: var(--color-light-400);
+  }
+
+  .code-editor-output-close {
+    @apply cursor-pointer text-light-400 transition-colors duration-200 bg-transparent border-none text-xs;
+  }
+
+  .code-editor-output-close:hover {
+    color: var(--color-light-100);
+  }
+
+  .code-editor-output-content {
+    @apply px-4 py-3 text-sm whitespace-pre-wrap max-h-40 overflow-y-auto;
+    font-family: 'Fira Code', 'Consolas', monospace;
+    color: var(--color-light-100);
+  }
+}
+
+/* ========================================
+   Presence Monitor Styles
+   ======================================== */
+
+@layer components {
+  .presence-monitor {
+    @apply w-full h-full flex flex-col items-center justify-center;
+  }
+
+  .presence-video-container {
+    @apply relative w-full h-full overflow-hidden rounded-2xl;
+    background: linear-gradient(to bottom, #1A1C20, #08090D);
+  }
+
+  .presence-video {
+    @apply w-full h-full object-cover;
+    transform: scaleX(-1);
+  }
+
+  .presence-canvas {
+    @apply absolute inset-0 w-full h-full pointer-events-none;
+  }
+
+  .presence-error {
+    @apply flex flex-col items-center justify-center gap-3 w-full h-full min-h-[200px] p-6;
+    color: var(--color-light-400);
+  }
+
+  .presence-status-badge {
+    @apply absolute bottom-3 left-3 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold;
+    background: rgba(8, 9, 13, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(75, 77, 79, 0.5);
+    color: var(--color-light-100);
+  }
+
+  .presence-dot {
+    @apply inline-block w-2.5 h-2.5 rounded-full;
+    transition: background-color 0.3s ease;
+  }
+
+  .presence-dot.pulse {
+    animation: presencePulse 2s ease-in-out infinite;
+  }
+
+  .presence-status-label {
+    @apply text-xs;
+  }
+}
+
+@keyframes presencePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ========================================
+   Resume Upload Styles
+   ======================================== */
+
+@layer components {
+  .resume-upload-wrapper {
+    @apply w-full rounded-2xl p-6 animate-fadeIn;
+    background: linear-gradient(to bottom, #1A1C20, #08090D);
+    border: 1px solid #4B4D4F;
+  }
+
+  .resume-upload-grid {
+    @apply grid grid-cols-1 md:grid-cols-2 gap-6;
+  }
+
+  .resume-upload-section {
+    @apply flex flex-col gap-3;
+  }
+
+  .resume-upload-label {
+    @apply flex items-center gap-2 text-sm font-semibold;
+    color: var(--color-primary-200);
+  }
+
+  .resume-dropzone {
+    @apply flex flex-col items-center justify-center gap-3 p-8 rounded-xl cursor-pointer transition-all duration-300;
+    border: 2px dashed #4B4D4F;
+    background: rgba(36, 38, 51, 0.3);
+    min-height: 180px;
+  }
+
+  .resume-dropzone:hover {
+    border-color: var(--color-primary-200);
+    background: rgba(36, 38, 51, 0.5);
+  }
+
+  .resume-dropzone.dragging {
+    border-color: var(--color-primary-200);
+    background: rgba(202, 197, 254, 0.05);
+    box-shadow: 0 0 30px rgba(202, 197, 254, 0.1) inset;
+  }
+
+  .resume-dropzone-text {
+    @apply text-sm font-medium;
+    color: var(--color-light-100) !important;
+  }
+
+  .resume-dropzone-hint {
+    @apply text-xs;
+    color: var(--color-light-400) !important;
+  }
+
+  .resume-file-info {
+    @apply flex flex-col gap-3;
+  }
+
+  .resume-file-card {
+    @apply flex items-center gap-3 p-4 rounded-xl;
+    background: rgba(36, 38, 51, 0.5);
+    border: 1px solid #4B4D4F;
+  }
+
+  .resume-file-icon {
+    @apply flex-shrink-0 p-2 rounded-lg;
+    background: rgba(202, 197, 254, 0.1);
+  }
+
+  .resume-file-details {
+    @apply flex flex-col flex-1 min-w-0;
+  }
+
+  .resume-file-name {
+    @apply text-sm font-medium truncate;
+    color: var(--color-light-100) !important;
+  }
+
+  .resume-file-size {
+    @apply text-xs;
+    color: var(--color-light-400) !important;
+  }
+
+  .resume-file-remove {
+    @apply flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-full cursor-pointer text-xs transition-all duration-200 bg-transparent border-none;
+    color: var(--color-light-400);
+  }
+
+  .resume-file-remove:hover {
+    background: rgba(247, 83, 83, 0.15);
+    color: var(--color-destructive-100);
+  }
+
+  .resume-parsing {
+    @apply flex items-center gap-2 text-sm;
+    color: var(--color-light-400);
+  }
+
+  .resume-parsing-spinner {
+    @apply inline-block w-4 h-4 border-2 rounded-full animate-spin;
+    border-color: var(--color-primary-200);
+    border-top-color: transparent;
+  }
+
+  .resume-parsed-success {
+    @apply flex items-center gap-2 text-sm;
+    color: var(--color-success-100);
+  }
+
+  .resume-preview-toggle {
+    @apply ml-auto text-xs font-semibold px-3 py-1 rounded-full cursor-pointer transition-all duration-200 bg-transparent;
+    color: var(--color-primary-200);
+    border: 1px solid var(--color-primary-200);
+  }
+
+  .resume-preview-toggle:hover {
+    background: rgba(202, 197, 254, 0.1);
+  }
+
+  .resume-preview {
+    @apply p-4 rounded-xl text-xs max-h-32 overflow-y-auto;
+    background: rgba(8, 9, 13, 0.6);
+    border: 1px solid #4B4D4F33;
+    color: var(--color-light-400);
+    line-height: 1.6;
+  }
+
+  .resume-preview p {
+    color: var(--color-light-400) !important;
+  }
+
+  .resume-error {
+    @apply text-xs font-medium;
+    color: var(--color-destructive-100) !important;
+  }
+
+  .resume-jd-textarea {
+    @apply w-full p-4 rounded-xl text-sm resize-none transition-all duration-300 outline-none;
+    background: rgba(36, 38, 51, 0.3);
+    border: 2px solid #4B4D4F;
+    color: var(--color-light-100);
+    font-family: var(--font-mona-sans);
+    min-height: 180px;
+  }
+
+  .resume-jd-textarea::placeholder {
+    color: var(--color-light-400);
+  }
+
+  .resume-jd-textarea:focus {
+    border-color: var(--color-primary-200);
+    box-shadow: 0 0 20px rgba(202, 197, 254, 0.08);
+  }
+
+  .resume-jd-counter {
+    @apply flex justify-end;
+  }
+
+  .resume-jd-counter span {
+    @apply text-xs;
+    color: var(--color-light-400);
+  }
+}

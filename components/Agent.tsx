@@ -3,11 +3,31 @@
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 
 import { cn } from "@/lib/utils";
 import { vapi } from "@/lib/vapi.sdk";
 import { interviewer } from "@/constants";
 import { createFeedback } from "@/lib/actions/general.action";
+
+// Dynamic imports to avoid SSR issues with browser APIs
+const CodeEditor = dynamic(() => import("@/components/CodeEditor"), {
+  ssr: false,
+  loading: () => (
+    <div className="code-editor-toggle" style={{ opacity: 0.5 }}>
+      Loading editor...
+    </div>
+  ),
+});
+
+const PresenceMonitor = dynamic(() => import("@/components/PresenceMonitor"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center h-full">
+      <p className="text-light-400 text-sm">Starting camera...</p>
+    </div>
+  ),
+});
 
 enum CallStatus {
   INACTIVE = "INACTIVE",
@@ -28,20 +48,25 @@ const Agent = ({
   feedbackId,
   type,
   questions,
+  resumeText,
+  jobDescription,
 }: AgentProps) => {
   const router = useRouter();
   const [callStatus, setCallStatus] = useState<CallStatus>(CallStatus.INACTIVE);
   const [messages, setMessages] = useState<SavedMessage[]>([]);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [lastMessage, setLastMessage] = useState<string>("");
+  const [showPresence, setShowPresence] = useState(false);
 
   useEffect(() => {
     const onCallStart = () => {
       setCallStatus(CallStatus.ACTIVE);
+      setShowPresence(true);
     };
 
     const onCallEnd = () => {
       setCallStatus(CallStatus.FINISHED);
+      setShowPresence(false);
     };
 
     const onMessage = (message: Message) => {
@@ -118,11 +143,21 @@ const Agent = ({
     setCallStatus(CallStatus.CONNECTING);
 
     if (type === "generate") {
+      // Build variable values with optional resume and JD context
+      const variableValues: Record<string, string | undefined> = {
+        username: userName,
+        userid: userId,
+      };
+
+      if (resumeText) {
+        variableValues.resume = resumeText;
+      }
+      if (jobDescription) {
+        variableValues.jobDescription = jobDescription;
+      }
+
       await vapi.start(null, null, null, process.env.NEXT_PUBLIC_VAPI_WORKFLOW_ID!, {
-        variableValues: {
-          username: userName,
-          userid: userId,
-        },
+        variableValues,
       });
     } else {
       let formattedQuestions = "";
@@ -145,6 +180,10 @@ const Agent = ({
     vapi.stop();
   };
 
+  const handleComplianceTermination = (reason: string) => {
+    handleDisconnect();
+  };
+
   return (
     <>
       <div className="call-view">
@@ -163,17 +202,23 @@ const Agent = ({
           <h3>AI Interviewer</h3>
         </div>
 
-        {/* User Profile Card */}
+        {/* User Profile Card - with Presence Monitor when active */}
         <div className="card-border">
           <div className="card-content">
-            <Image
-              src="/user-avatar.png"
-              alt="profile-image"
-              width={539}
-              height={539}
-              className="rounded-full object-cover size-[120px]"
-            />
-            <h3>{userName}</h3>
+            {showPresence ? (
+              <PresenceMonitor onTerminate={handleComplianceTermination} />
+            ) : (
+              <>
+                <Image
+                  src="/user-avatar.png"
+                  alt="profile-image"
+                  width={539}
+                  height={539}
+                  className="rounded-full object-cover size-[120px]"
+                />
+                <h3>{userName}</h3>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -192,6 +237,11 @@ const Agent = ({
             </p>
           </div>
         </div>
+      )}
+
+      {/* Code Editor - shown during active interview calls */}
+      {type === "interview" && callStatus === CallStatus.ACTIVE && (
+        <CodeEditor />
       )}
 
       <div className="w-full flex justify-center">

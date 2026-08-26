@@ -1,6 +1,6 @@
 import React from 'react';
-import Agent from '@/components/Agent';
 import { getCurrentUser } from '@/lib/actions/auth.action';
+import InterviewPageClient from '@/components/InterviewPageClient';
 
 const page = async () => {
 
@@ -8,8 +8,8 @@ const page = async () => {
   
   return (
     <>
-        <h3>Interview Genration</h3>
-        <Agent userName={user?.name} userId={user?.id} type='generate' />
+        <h3>Interview Generation</h3>
+        <InterviewPageClient userName={user?.name!} userId={user?.id} />
     </>
   );
 };

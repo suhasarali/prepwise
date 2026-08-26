@@ -72,19 +72,21 @@ export async function signIn(params: SignInParams) {
 
   try {
     const userRecord = await auth.getUserByEmail(email);
-    if (!userRecord)
+    if (!userRecord) {
       return {
         success: false,
         message: "User does not exist. Create an account.",
       };
+    }
 
     await setSessionCookie(idToken);
+    return { success: true };
   } catch (error: any) {
-    console.log("");
+    console.error("Error in signIn action:", error);
 
     return {
       success: false,
-      message: "Failed to log into account. Please try again.",
+      message: error?.message || "Failed to log into account. Please try again.",
     };
   }
 }
@@ -104,23 +106,38 @@ export async function getCurrentUser(): Promise<User | null> {
   if (!sessionCookie) return null;
 
   try {
-    const decodedClaims = await auth.verifySessionCookie(sessionCookie, true);
+    let decodedClaims;
+    try {
+      decodedClaims = await auth.verifySessionCookie(sessionCookie, true);
+    } catch {
+      // Fallback without strict revocation check if network/time skew issue
+      decodedClaims = await auth.verifySessionCookie(sessionCookie, false);
+    }
+
+    if (!decodedClaims?.uid) return null;
 
     // get user info from db
     const userRecord = await db
       .collection("users")
       .doc(decodedClaims.uid)
       .get();
-    if (!userRecord.exists) return null;
+
+    if (!userRecord.exists) {
+      // Create user record if missing in firestore
+      const newUser = {
+        name: decodedClaims.name || decodedClaims.email?.split("@")[0] || "User",
+        email: decodedClaims.email || "",
+      };
+      await db.collection("users").doc(decodedClaims.uid).set(newUser);
+      return { ...newUser, id: decodedClaims.uid } as User;
+    }
 
     return {
       ...userRecord.data(),
       id: userRecord.id,
     } as User;
   } catch (error) {
-    console.log(error);
-
-    // Invalid or expired session
+    console.error("Error verifying session cookie:", error);
     return null;
   }
 }

@@ -54,6 +54,8 @@ interface AgentProps {
   feedbackId?: string;
   type: "generate" | "interview";
   questions?: string[];
+  resumeText?: string;
+  jobDescription?: string;
 }
 
 interface RouteParams {

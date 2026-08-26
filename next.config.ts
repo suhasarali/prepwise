@@ -9,6 +9,19 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+
+  turbopack: {
+    resolveAlias: {
+      canvas: { browser: '' },
+      encoding: { browser: '' },
+    },
+  },
+
+  webpack: (config) => {
+    config.resolve.alias.canvas = false;
+    config.resolve.alias.encoding = false;
+    return config;
+  },
 };
 
 
