@@ -7,7 +7,7 @@ import dynamic from "next/dynamic";
 
 import { cn } from "@/lib/utils";
 import { vapi } from "@/lib/vapi.sdk";
-import { interviewer } from "@/constants";
+import { interviewer, generatorAssistant } from "@/constants";
 import { createFeedback } from "@/lib/actions/general.action";
 
 // Dynamic imports to avoid SSR issues with browser APIs
@@ -156,7 +156,11 @@ const Agent = ({
         variableValues.jobDescription = jobDescription;
       }
 
-      await vapi.start(null, null, null, process.env.NEXT_PUBLIC_VAPI_WORKFLOW_ID!, {
+      const assistant =
+        process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID ||
+        generatorAssistant;
+
+      await vapi.start(assistant, {
         variableValues,
       });
     } else {

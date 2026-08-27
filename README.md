@@ -1,78 +1,99 @@
 # PrepWise
 
-PrepWise is an AI-powered interview preparation platform designed to help candidates practice and improve their interview skills through realistic mock interviews. It leverages advanced AI technologies to provide personalized feedback and simulated interview experiences.
+PrepWise is a modern, AI-powered interview preparation platform designed to help candidates practice, analyze, and excel in technical and behavioral interviews. Featuring real-time voice AI interviewers, on-screen live code execution, presence monitoring, and instant automated feedback, PrepWise provides an immersive end-to-end mock interview experience.
 
-## Features
+---
 
-- **AI Mock Interviews**: Conduct realistic voice-based mock interviews with an AI interviewer.
-- **Personalized Feedback**: Receive detailed feedback on your performance, including communication skills, technical knowledge, and more.
-- **Customizable Interviews**: Choose from various roles, experience levels, and tech stacks to tailor the interview to your needs.
-- **Transcript Analysis**: Review transcripts of your interviews to identify areas for improvement.
-- **Dashboard**: Track your progress and view past interview results.
+## 🌟 Key Features
 
-## Tech Stack
+- 🎙️ **Real-Time Voice AI Mock Interviews**: Conduct natural, real-time voice interviews using Vapi AI Assistants.
+- 📝 **AI Interview Generation**: Dynamically generate role-specific coding, technical, and behavioral interview questions customized with optional Resume & Job Description input.
+- 💻 **Interactive Live Code Editor**: Integrated Monaco Code Editor for candidates to write, test, and execute solutions directly on screen during coding questions.
+- 👁️ **Presence & Compliance Monitor**: Real-time camera presence detection powered by MediaPipe to encourage focused interview behavior.
+- 📄 **Resume & Job Description Parsing**: Upload your resume PDF/text and job descriptions to tailor the voice assistant and generated question flow.
+- 📊 **Detailed Feedback & Analytics**: Instant scoring breakdown across Communication, Technical Knowledge, Problem Solving, Cultural Fit, and Confidence, alongside detailed strengths and improvement areas.
 
-- **Frontend**: [Next.js](https://nextjs.org/), [React](https://react.dev/), [Tailwind CSS](https://tailwindcss.com/)
-- **Backend**: Express, Node.js
-- **Database**: [Firebase](https://firebase.google.com/)
-- **AI Integration**:
-  - **Voice**: [Vapi](https://vapi.ai/)
-  - **LLM**: [Google Gemini](https://ai.google.dev/)
-- **UI Components**: [Shadcn UI](https://ui.shadcn.com/), [Lucide React](https://lucide.dev/)
+---
 
-## Getting Started
+## 🛠️ Tech Stack
 
-Follow these steps to set up the project locally:
+- **Framework**: [Next.js 16](https://nextjs.org/) (App Router with Turbopack), [React 19](https://react.dev/)
+- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/), [Shadcn UI](https://ui.shadcn.com/), Lucide Icons
+- **Voice AI**: [@vapi-ai/web SDK](https://vapi.ai/) (Vapi Assistants)
+- **Generative AI**: [Google Gemini AI SDK](https://ai.google.dev/) (`gemini-2.5-flash-lite`) via `@ai-sdk/google`
+- **Database & Auth**: [Firebase Admin SDK](https://firebase.google.com/) & Firebase Client SDK
+- **Code Editor**: [@monaco-editor/react](https://github.com/suren-atoyan/monaco-react)
+- **Camera / Computer Vision**: [@mediapipe/face_detection](https://google.github.io/mediapipe/) & `@mediapipe/camera_utils`
 
-1.  **Clone the repository:**
+---
 
-    ```bash
-    git clone https://github.com/suhasarali/prepwise.git
-    cd prepwise
-    ```
+## 🚀 Getting Started
 
-2.  **Install dependencies:**
+### 1. Clone the repository
 
-    ```bash
-    npm install
-    # or
-    yarn install
-    # or
-    pnpm install
-    ```
+```bash
+git clone https://github.com/suhasarali/prepwise.git
+cd prepwise
+```
 
-3.  **Set up environment variables:**
+### 2. Install dependencies
 
-    Create a `.env.local` file in the root directory and add the following variables:
+```bash
+npm install
+```
 
-    ```env
-    FIREBASE_PROJECT_ID="your-firebase-project-id"
-    FIREBASE_PRIVATE_KEY="your-firebase-private-key"
-    FIREBASE_CLIENT_EMAIL="your-firebase-client-email"
-    GOOGLE_GENERATIVE_AI_API_KEY="your-google-gemini-api-key"
-    NEXT_PUBLIC_VAPI_WEB_TOKEN="your-vapi-web-token"
-    NEXT_PUBLIC_VAPI_WORKFLOW_ID="your-vapi-workflow-id"
-    NEXT_PUBLIC_BASE_URL="http://localhost:3000"
-    ```
+### 3. Configure Environment Variables
 
-4.  **Run the development server:**
+Create a `.env.local` file in the root directory:
 
-    ```bash
-    npm run dev
-    ```
+```env
+# Firebase Configuration
+FIREBASE_PROJECT_ID="your-firebase-project-id"
+FIREBASE_PRIVATE_KEY="your-firebase-private-key"
+FIREBASE_CLIENT_EMAIL="your-firebase-client-email"
 
-    Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+# Google Gemini AI Key
+GOOGLE_GENERATIVE_AI_API_KEY="your-google-gemini-api-key"
 
-## Project Structure
+# Vapi Voice AI Tokens (Assistants)
+NEXT_PUBLIC_VAPI_WEB_TOKEN="your-vapi-web-token"
+NEXT_PUBLIC_VAPI_ASSISTANT_ID="your-vapi-assistant-id" # (Optional: falls back to NEXT_PUBLIC_VAPI_WORKFLOW_ID or built-in generatorAssistant)
+NEXT_PUBLIC_VAPI_WORKFLOW_ID="your-vapi-workflow-id"  # Legacy fallback
 
--   `app/`: Next.js app router structure.
-    -   `api/`: API routes (currently `vapi/generate`).
-    -   `(root)/`: Main application pages.
--   `components/`: Reusable UI components.
--   `lib/`: Utility functions and server actions.
-    -   `actions/`: Server actions for database and AI interactions.
-    -   `vapi.sdk.ts`: Vapi SDK initialization.
--   `constants/`: Constant values and configuration.
--   `firebase/`: Firebase Admin SDK configuration.
+# Application Base URL
+NEXT_PUBLIC_BASE_URL="http://localhost:3000"
+```
 
+> **Note on Vapi Migration**: Vapi Workflows were retired on August 18, 2026. PrepWise uses Vapi Assistants (`vapi.start(assistant, ...)`). If `NEXT_PUBLIC_VAPI_ASSISTANT_ID` is omitted, the app automatically falls back to the built-in `generatorAssistant` definition.
+
+### 4. Run the Development Server
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## 📁 Project Structure
+
+```
+prepwise/
+├── app/                      # Next.js App Router (Pages, Layouts & API Routes)
+│   ├── (auth)/               # Authentication routes (sign-in, sign-up)
+│   ├── (root)/               # Main application pages (dashboard, interviews, feedback)
+│   └── api/                  # API endpoints (Vapi generate webhook)
+├── components/               # Core React UI & Client Components
+│   ├── Agent.tsx             # Vapi voice AI agent orchestrator
+│   ├── CodeEditor.tsx        # Live Monaco Code Editor
+│   ├── PresenceMonitor.tsx   # Camera presence monitoring
+│   └── ResumeUpload.tsx      # Resume & Job Description uploader
+├── constants/                # Assistant definitions (Interviewer, Generator) & schemas
+├── firebase/                 # Firebase Admin initialization & config
+├── lib/                      # Helper utilities & Server Actions
+└── types/                    # TypeScript interfaces & type definitions
+```
+
+---
 

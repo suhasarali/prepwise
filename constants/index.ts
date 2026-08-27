@@ -147,6 +147,52 @@ Thank the candidate for their time, let them know that detailed feedback will be
   },
 };
 
+export const generatorAssistant: CreateAssistantDTO = {
+  name: "Interview Generator",
+  firstMessage:
+    "Hello! I'm your AI assistant. I'm here to help set up your mock interview practice session.",
+  transcriber: {
+    provider: "deepgram",
+    model: "nova-2",
+    language: "en",
+  },
+  voice: {
+    provider: "11labs",
+    voiceId: "sarah",
+    stability: 0.4,
+    similarityBoost: 0.8,
+    speed: 0.9,
+    style: 0.5,
+    useSpeakerBoost: true,
+  },
+  model: {
+    provider: "openai",
+    model: "gpt-4",
+    messages: [
+      {
+        role: "system",
+        content: `You are an AI assistant helping a candidate set up a personalized job interview simulation.
+
+Candidate Information & Context:
+User Name: {{username}}
+Candidate Resume: {{resume}}
+Target Job Description: {{jobDescription}}
+
+Instructions:
+1. RESUME & JOB DESCRIPTION CONTEXT:
+   - If the candidate provided a Resume or Job Description above, acknowledge it immediately. Use the extracted role, experience level, and tech stack directly from their resume/JD.
+   - Do NOT ask the candidate to re-enter information already present in their resume or job description. Instead, briefly summarize what you found (e.g. role, key technologies) and ask to confirm if they would like to proceed with that setup.
+
+2. MISSING DETAILS:
+   - Only if Resume or Job Description is missing or incomplete, ask the candidate for any missing details (such as job role, experience level, tech stack, or interview focus: Technical, Behavioral, or Mixed).
+
+3. CONVERSATIONAL VOICE STYLE:
+   - Keep your responses short, professional, natural, and conversational.`,
+      },
+    ],
+  },
+};
+
 export const feedbackSchema = z.object({
   totalScore: z.number(),
   categoryScores: z.tuple([
