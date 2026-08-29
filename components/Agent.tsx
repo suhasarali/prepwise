@@ -61,7 +61,9 @@ const Agent = ({
   useEffect(() => {
     const onCallStart = () => {
       setCallStatus(CallStatus.ACTIVE);
-      setShowPresence(true);
+      if (type === "interview") {
+        setShowPresence(true);
+      }
     };
 
     const onCallEnd = () => {
@@ -130,14 +132,32 @@ const Agent = ({
       }
     };
 
+    const handleGenerateInterview = async () => {
+      try {
+        await fetch("/api/vapi/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userid: userId,
+            resumeText,
+            jobDescription,
+          }),
+        });
+      } catch (err) {
+        console.error("Error generating interview card:", err);
+      } finally {
+        router.push("/");
+      }
+    };
+
     if (callStatus === CallStatus.FINISHED) {
       if (type === "generate") {
-        router.push("/");
+        handleGenerateInterview();
       } else {
         handleGenerateFeedback(messages);
       }
     }
-  }, [messages, callStatus, feedbackId, interviewId, router, type, userId]);
+  }, [messages, callStatus, feedbackId, interviewId, router, type, userId, resumeText, jobDescription]);
 
   const handleCall = async () => {
     setCallStatus(CallStatus.CONNECTING);
@@ -206,10 +226,10 @@ const Agent = ({
           <h3>AI Interviewer</h3>
         </div>
 
-        {/* User Profile Card - with Presence Monitor when active */}
+        {/* User Profile Card - with Presence Monitor when active during mock interview */}
         <div className="card-border">
           <div className="card-content">
-            {showPresence ? (
+            {showPresence && type === "interview" ? (
               <PresenceMonitor onTerminate={handleComplianceTermination} />
             ) : (
               <>

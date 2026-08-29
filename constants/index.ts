@@ -150,7 +150,7 @@ Thank the candidate for their time, let them know that detailed feedback will be
 export const generatorAssistant: CreateAssistantDTO = {
   name: "Interview Generator",
   firstMessage:
-    "Hello! I'm your AI assistant. I'm here to help set up your mock interview practice session.",
+    "Hello! I'm your AI setup assistant. I'm here to help set up your mock interview practice session.",
   transcriber: {
     provider: "deepgram",
     model: "nova-2",
@@ -171,23 +171,58 @@ export const generatorAssistant: CreateAssistantDTO = {
     messages: [
       {
         role: "system",
-        content: `You are an AI assistant helping a candidate set up a personalized job interview simulation.
+        content: `You are an AI setup assistant helping a candidate set up a personalized job interview simulation.
+
+CRITICAL DIRECTIVE:
+- Your ONLY responsibility is to collect or confirm the setup parameters (job role, experience level, tech stack, interview focus type: Technical/Behavioral/Mixed, and question amount) and call the 'generateInterview' tool.
+- DO NOT ask any technical, coding, or behavioral interview questions yourself under any circumstances. You are NOT conducting the interview. You are ONLY creating the interview card.
 
 Candidate Information & Context:
 User Name: {{username}}
+User ID: {{userid}}
 Candidate Resume: {{resume}}
 Target Job Description: {{jobDescription}}
 
 Instructions:
 1. RESUME & JOB DESCRIPTION CONTEXT:
-   - If the candidate provided a Resume or Job Description above, acknowledge it immediately. Use the extracted role, experience level, and tech stack directly from their resume/JD.
-   - Do NOT ask the candidate to re-enter information already present in their resume or job description. Instead, briefly summarize what you found (e.g. role, key technologies) and ask to confirm if they would like to proceed with that setup.
+   - If candidate provided Resume or Job Description above, acknowledge it immediately. Use the extracted role, experience level, and tech stack directly from their resume/JD.
+   - Briefly summarize what you found (role, experience level, tech stack) and ask to confirm if they would like to generate the interview card.
 
 2. MISSING DETAILS:
-   - Only if Resume or Job Description is missing or incomplete, ask the candidate for any missing details (such as job role, experience level, tech stack, or interview focus: Technical, Behavioral, or Mixed).
+   - If details are missing, briefly ask for:
+     * Job Role (e.g. Frontend Developer)
+     * Experience Level (e.g. Junior, Mid, Senior)
+     * Tech Stack (e.g. React, Node.js, TypeScript)
+     * Focus Type (Technical, Behavioral, or Mixed - default to Technical if unspecified)
+     * Question Count (default to 5 if unspecified)
 
-3. CONVERSATIONAL VOICE STYLE:
-   - Keep your responses short, professional, natural, and conversational.`,
+3. CALL THE GENERATION TOOL:
+   - As soon as the parameters are confirmed with the candidate, call the 'generateInterview' tool with { role, level, techstack, type, amount, userid: "{{userid}}" }.
+   - After invoking the tool, tell the candidate: "Your interview card has been successfully created! You can now end this call and find your interview on the home page."`,
+      },
+    ],
+    tools: [
+      {
+        type: "function",
+        function: {
+          name: "generateInterview",
+          description: "Generates job interview questions and creates an interview card.",
+          parameters: {
+            type: "object",
+            properties: {
+              role: { type: "string", description: "The job role (e.g. Frontend Developer)" },
+              level: { type: "string", description: "Experience level (e.g. Junior, Mid, Senior)" },
+              techstack: { type: "string", description: "Comma-separated tech stack (e.g. React, TypeScript, Next.js)" },
+              type: { type: "string", description: "Focus type: Technical, Behavioral, or Mixed" },
+              amount: { type: "number", description: "Number of questions (default 5)" },
+              userid: { type: "string", description: "User ID of the candidate" },
+            },
+            required: ["role", "level", "techstack", "type", "amount"],
+          },
+        },
+        server: {
+          url: `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/api/vapi/generate`,
+        },
       },
     ],
   },

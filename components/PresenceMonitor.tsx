@@ -24,6 +24,21 @@ const PresenceMonitor = ({ onTerminate }: PresenceMonitorProps) => {
   const [status, setStatus] = useState<PresenceStatus>("initializing");
   const [error, setError] = useState<string | null>(null);
 
+  const statusRef = useRef<PresenceStatus>("initializing");
+  const consecutivePresentRef = useRef<number>(0);
+  const consecutiveAbsentRef = useRef<number>(0);
+  const isProcessingRef = useRef<boolean>(false);
+
+  const updatePresenceStatus = useCallback(
+    (newStatus: PresenceStatus) => {
+      if (statusRef.current !== newStatus) {
+        statusRef.current = newStatus;
+        setStatus(newStatus);
+      }
+    },
+    []
+  );
+
   const clearAllTimers = useCallback(() => {
     if (warn1TimerRef.current) {
       clearTimeout(warn1TimerRef.current);
@@ -59,6 +74,7 @@ const PresenceMonitor = ({ onTerminate }: PresenceMonitorProps) => {
     // Termination after 12 seconds
     terminateTimerRef.current = setTimeout(() => {
       isTerminatedRef.current = true;
+      statusRef.current = "terminated";
       setStatus("terminated");
       const reason = "Interview terminated due to non-compliance: Face absent from camera stream for extended duration.";
       toast.error(`🚨 ${reason}`, { duration: 10000 });
@@ -67,6 +83,37 @@ const PresenceMonitor = ({ onTerminate }: PresenceMonitorProps) => {
       }
     }, 12000);
   }, [onTerminate]);
+
+  const handleDetectionResult = useCallback(
+    (hasFace: boolean) => {
+      if (isTerminatedRef.current) return;
+
+      if (hasFace) {
+        consecutivePresentRef.current += 1;
+        consecutiveAbsentRef.current = 0;
+
+        // Confirm present after 2 consecutive face hits
+        if (consecutivePresentRef.current >= 2) {
+          if (statusRef.current !== "present") {
+            updatePresenceStatus("present");
+            clearAllTimers();
+          }
+        }
+      } else {
+        consecutiveAbsentRef.current += 1;
+        consecutivePresentRef.current = 0;
+
+        // Require 15 consecutive missing frames (~0.5s grace period) before switching to absent
+        if (consecutiveAbsentRef.current >= 15) {
+          if (statusRef.current !== "absent") {
+            updatePresenceStatus("absent");
+            handleAbsentSequence();
+          }
+        }
+      }
+    },
+    [clearAllTimers, handleAbsentSequence, updatePresenceStatus]
+  );
 
   useEffect(() => {
     let isMounted = true;
@@ -94,7 +141,7 @@ const PresenceMonitor = ({ onTerminate }: PresenceMonitorProps) => {
             fastMode: true,
             maxDetectedFaces: 1,
           });
-          setStatus("detecting");
+          updatePresenceStatus("detecting");
           detectWithNativeAPI();
         } else {
           await loadMediaPipeFaceDetection();
@@ -110,7 +157,7 @@ const PresenceMonitor = ({ onTerminate }: PresenceMonitorProps) => {
         } else {
           setError("Could not start camera.");
         }
-        setStatus("absent");
+        updatePresenceStatus("absent");
       }
     };
 
@@ -129,34 +176,34 @@ const PresenceMonitor = ({ onTerminate }: PresenceMonitorProps) => {
         });
 
         faceDetection.onResults((results: any) => {
+          isProcessingRef.current = false;
           if (!isMounted || isTerminatedRef.current) return;
-
-          if (results.detections && results.detections.length > 0) {
-            setStatus("present");
-            clearAllTimers();
-          } else {
-            setStatus("absent");
-            handleAbsentSequence();
-          }
+          const hasFace = Boolean(results.detections && results.detections.length > 0);
+          handleDetectionResult(hasFace);
         });
 
         const detect = async () => {
           if (!isMounted || !videoRef.current || isTerminatedRef.current) return;
-          if (videoRef.current.readyState >= 2) {
-            await faceDetection.send({ image: videoRef.current });
+          if (videoRef.current.readyState >= 2 && !isProcessingRef.current) {
+            isProcessingRef.current = true;
+            try {
+              await faceDetection.send({ image: videoRef.current });
+            } catch {
+              isProcessingRef.current = false;
+            }
           }
           animFrameRef.current = requestAnimationFrame(detect);
         };
 
         setTimeout(() => {
           if (isMounted) {
-            setStatus("detecting");
+            updatePresenceStatus("detecting");
             detect();
           }
         }, 1000);
       } catch (err) {
         console.warn("MediaPipe load failed, using fallback:", err);
-        setStatus("present");
+        updatePresenceStatus("present");
       }
     };
 
@@ -166,13 +213,7 @@ const PresenceMonitor = ({ onTerminate }: PresenceMonitorProps) => {
       try {
         if (videoRef.current.readyState >= 2) {
           const faces = await faceDetectorRef.current.detect(videoRef.current);
-          if (faces.length > 0) {
-            setStatus("present");
-            clearAllTimers();
-          } else {
-            setStatus("absent");
-            handleAbsentSequence();
-          }
+          handleDetectionResult(faces.length > 0);
         }
       } catch {
         // Ignore detection errors
@@ -191,7 +232,7 @@ const PresenceMonitor = ({ onTerminate }: PresenceMonitorProps) => {
         streamRef.current.getTracks().forEach((track) => track.stop());
       }
     };
-  }, [clearAllTimers, handleAbsentSequence]);
+  }, [clearAllTimers, handleAbsentSequence, handleDetectionResult, updatePresenceStatus]);
 
   const statusConfig = {
     initializing: { color: "#6870a6", label: "Initializing...", pulse: true },
