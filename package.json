@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint"
   },
+  "packageManager": "pnpm@11.24.0",
   "dependencies": {
     "@ai-sdk/google": "^1.2.12",
     "@daily-co/daily-js": "^0.92.2",
